@@ -3,8 +3,10 @@
 #include <QQuickWindow>
 #include <QSGRendererInterface>
 #include <QDebug>
- #include <QQmlContext>
+#include <QQmlContext>
 #include "qtquickrenderer.h"
+
+#include "renderthread.h"
 
 int main(int argc, char *argv[])
 {
@@ -13,14 +15,8 @@ int main(int argc, char *argv[])
     QQuickWindow::setDefaultAlphaBuffer(true);
     QObject model;
 
-    //QThread rt;
-    QtQuickRenderer renderer;
-    //renderer.moveToThread(&rt);
-
-    if (!renderer.initialize(QUrl("qrc:/qt/qml/rendercutest/Sandbox.qml"), QSize(1920, 1080), &model)) {
-        qCritical() << renderer.errorString();
-        return 1;
-    }
+    renderthread rt;
+    rt.startWorker();
 
     QQmlApplicationEngine engine;
     QObject::connect(
@@ -30,7 +26,7 @@ int main(int argc, char *argv[])
         []() { QCoreApplication::exit(-1); },
         Qt::QueuedConnection);
 
-    engine.rootContext()->setContextProperty("ofRenderer", &renderer);
+    engine.rootContext()->setContextProperty("ofRenderer", &rt);
 
     engine.loadFromModule("rendercutest", "Main");
 

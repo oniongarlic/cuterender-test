@@ -24,7 +24,7 @@ ApplicationWindow {
             Layout.alignment: Qt.AlignHCenter | Qt.AlignTop
             Button {
                 text: "Render frames"
-                onClicked: ofRenderer.renderFrames(30, false);
+                onClicked: ofRenderer.renderFrames(30);
             }
         }
     }

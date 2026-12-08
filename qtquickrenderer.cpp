@@ -1,4 +1,4 @@
-#include "QtQuickRenderer.h"
+#include "qtquickrenderer.h"
 
 #include <QQuickWindow>
 #include <QQuickRenderControl>
@@ -10,10 +10,14 @@
 #include <QQmlError>
 #include <QDebug>
 
-QtQuickRenderer::QtQuickRenderer(QObject *parent)
+QtQuickRenderer::QtQuickRenderer(const QUrl &file, QObject *parent)
     : QObject(parent)
 {
     QQuickWindow::setGraphicsApi(QSGRendererInterface::OpenGL);
+    m_resolution.setWidth(1920);
+    m_resolution.setHeight(1080);
+
+    m_qml=file;
 }
 
 QtQuickRenderer::~QtQuickRenderer()
@@ -26,7 +30,7 @@ QtQuickRenderer::~QtQuickRenderer()
     delete m_ad;
 }
 
-bool QtQuickRenderer::initialize(const QUrl &qmlFile, const QSize &resolution, QObject *model)
+bool QtQuickRenderer::initialize()
 {
     qDebug("initialize");
     m_error.clear();
@@ -39,18 +43,12 @@ bool QtQuickRenderer::initialize(const QUrl &qmlFile, const QSize &resolution, Q
     m_ad=new AnimationDriver(this);
     m_ad->install();
 
-    if (!resolution.isValid() || resolution.isEmpty()) {
-        m_error = "Invalid rendering resolution";
-        return false;
-    }
-
-    m_resolution = resolution;
     m_renderControl = new QQuickRenderControl(this);
 
     m_window = new QQuickWindow(m_renderControl);
     m_window->setColor(Qt::transparent);
-    m_window->setGeometry(QRect(QPoint(0, 0), resolution));
-    m_window->contentItem()->setSize(resolution);
+    m_window->setGeometry(QRect(QPoint(0, 0), m_resolution));
+    m_window->contentItem()->setSize(m_resolution);
 
     if (!m_renderControl->initialize()) {
         m_error = "Render control initialization failed";
@@ -63,13 +61,13 @@ bool QtQuickRenderer::initialize(const QUrl &qmlFile, const QSize &resolution, Q
         return false;
     }
 
-    m_texture = m_rhi->newTexture(QRhiTexture::RGBA8, resolution, 1, QRhiTexture::RenderTarget| QRhiTexture::UsedAsTransferSource);
+    m_texture = m_rhi->newTexture(QRhiTexture::RGBA8, m_resolution, 1, QRhiTexture::RenderTarget| QRhiTexture::UsedAsTransferSource);
     if (!m_texture->create()) {
         m_error = "Could not create RGBA texture";
         return false;
     }
 
-    m_depthBuffer = m_rhi->newRenderBuffer(QRhiRenderBuffer::DepthStencil, resolution);
+    m_depthBuffer = m_rhi->newRenderBuffer(QRhiRenderBuffer::DepthStencil, m_resolution);
     if (!m_depthBuffer->create()) {
         m_error = "Could not create depth buffer";
         return false;
@@ -89,12 +87,12 @@ bool QtQuickRenderer::initialize(const QUrl &qmlFile, const QSize &resolution, Q
 
     m_engine = new QQmlEngine(this);
 
-    if (model) {
-        m_engine->rootContext()->setContextProperty("graphicsModel", model);
-    }
+    //if (model) {
+    //    m_engine->rootContext()->setContextProperty("graphicsModel", model);
+    //}
 
     // Load QML.
-    QQmlComponent component(m_engine, qmlFile);
+    QQmlComponent component(m_engine, m_qml);
 
     if (component.isError()) {
         m_error = component.errorString();
@@ -119,16 +117,32 @@ bool QtQuickRenderer::initialize(const QUrl &qmlFile, const QSize &resolution, Q
     // Attach the root item to our offscreen window.
     m_rootItem->setParent(m_window);
     m_rootItem->setParentItem(m_window->contentItem());
-    m_rootItem->setSize(resolution);
+    m_rootItem->setSize(m_resolution);
 
     if (!m_renderControl->initialize()) {
         m_error = "QQuickRenderControl initialization failed";
         return false;
     }
 
+    setFps(24);
+
     m_window->setRenderTarget(QQuickRenderTarget::fromRhiRenderTarget(m_rt));
 
     return true;
+}
+
+void QtQuickRenderer::setResolution(const QSize resolution)
+{
+    if (!resolution.isValid() || resolution.isEmpty()) {
+        qWarning() << "Invalid rendering resolution";
+        return;
+    }
+    m_resolution = resolution;
+}
+
+void QtQuickRenderer::setFps(int fps)
+{
+    m_ad->setFps(fps);
 }
 
 bool QtQuickRenderer::renderFrame()
@@ -193,16 +207,30 @@ int QtQuickRenderer::renderFrames(int frames, bool save)
             return false;
 
         if (save) {
-            if (!saveFrame(QString("frame_%1.png").arg(m_frames))) {
+            if (!saveFrame(QString("frame_%1.png").arg(m_framecount))) {
                 qCritical() << errorString();
                 return 1;
             }
         }
 
-        m_frames++;
-        qDebug() << m_frames;
-        //QCoreApplication::processEvents();
+        m_frames.append(m_image);
+
+        m_framecount++;
+        qDebug() << m_framecount;        
         m_ad->advance();
     }
     return 0;
+}
+
+void QtQuickRenderer::start()
+{
+    qDebug("thread start");
+    if (!initialize()) {
+        qWarning() << m_error;
+    }
+}
+
+void QtQuickRenderer::doRenderFrames(int frames)
+{
+    renderFrames(frames, true);
 }

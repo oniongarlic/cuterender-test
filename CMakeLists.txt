@@ -21,6 +21,8 @@ qt_add_qml_module(apprendercutest
     URI rendercutest
     QML_FILES Main.qml
     SOURCES qtquickrenderer.h qtquickrenderer.cpp
+    renderworker.h renderworker.cpp
+    renderthread.h renderthread.cpp
     QML_FILES Sandbox.qml
 )
 

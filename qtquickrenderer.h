@@ -30,6 +30,11 @@ public:
         m_step = milliseconds;
     }
 
+    void setFps(int fps)
+    {
+        setStep(1000/fps);
+    }
+
     void advance() override
     {
         m_elapsed += m_step;
@@ -51,25 +56,32 @@ class QtQuickRenderer : public QObject
     Q_OBJECT
 
 public:
-    explicit QtQuickRenderer(QObject *parent = nullptr);
+    explicit QtQuickRenderer(const QUrl &file, QObject *parent = nullptr);
     ~QtQuickRenderer() override;
 
-    bool initialize(const QUrl &qmlFile,
-                    const QSize &resolution,
-                    QObject *model = nullptr);
+    bool initialize();
+
+    void setResolution(const QSize resolution);
+    void setFps(int fps);
 
     QImage image() const;
     QSize resolution() const;
-    QString errorString() const;
+    QString errorString() const;    
 
     Q_INVOKABLE bool renderFrame();
     Q_INVOKABLE bool saveFrame(const QString &filename);
     Q_INVOKABLE int renderFrames(int frames, bool save);
 
+public slots:
+    void start();
+    void doRenderFrames(int frames);
+
 private:
     QQmlEngine *m_engine = nullptr;
     QQuickRenderControl *m_renderControl = nullptr;
     QQuickWindow *m_window = nullptr;
+
+    QUrl m_qml;
 
     QQuickItem *m_rootItem = nullptr;
 
@@ -84,6 +96,8 @@ private:
     QRhiRenderPassDescriptor *m_rpDesc = nullptr;
     QRhiTextureRenderTargetDescription *m_trtd = nullptr;
 
+    QList<QImage> m_frames;
+
     AnimationDriver *m_ad;
-    int m_frames=0;
+    int m_framecount=0;
 };
