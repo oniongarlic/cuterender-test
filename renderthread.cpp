@@ -33,3 +33,9 @@ void renderthread::renderFrames(int frames)
 {
     emit requestRenderFrames(frames);
 }
+
+void renderthread::setFps(int fps)
+{
+    if (m_renderer)
+        m_renderer->setFps(fps);
+}

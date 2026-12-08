@@ -16,6 +16,7 @@ public:
     void startWorker();
 
     Q_INVOKABLE void renderFrames(int frames);
+    Q_INVOKABLE void setFps(int fps);
 
 signals:
     void requestRenderFrames(int frames);

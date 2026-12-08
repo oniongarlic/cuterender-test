@@ -6,11 +6,26 @@ Item {
     height: 1080
 
     property int r: 0;
+    property int f: 0;
 
     Timer {
-        interval: 5
+        interval: 50
         running: true
-        onTriggered: root.r++;
+        repeat: true
+        onTriggered: {
+            root.r++;
+            console.debug(r)
+        }
+    }
+
+    Timer {
+        interval: 1000
+        running: true
+        repeat: true
+        onTriggered: {
+            root.f++;
+            console.debug(f)
+        }
     }
 
     Rectangle {
@@ -63,6 +78,13 @@ Item {
         width: 100
         height: 100
         rotation: root.r
+
+        Text {
+            anchors.centerIn: parent
+            text: root.f
+            color: "white"
+            font.pixelSize: 32
+        }
 
         color: "red"
         opacity: 0.5

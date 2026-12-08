@@ -22,9 +22,17 @@ ApplicationWindow {
             Layout.fillHeight: true
             Layout.fillWidth: true
             Layout.alignment: Qt.AlignHCenter | Qt.AlignTop
+            spacing: 4
             Button {
-                text: "Render frames"
-                onClicked: ofRenderer.renderFrames(30);
+                text: "Render 1s of frames ("+fpsSlider.value+ " fps)"
+                onClicked: ofRenderer.renderFrames(fpsSlider.value);
+            }
+            Slider {
+                id: fpsSlider
+                from: 16
+                to: 60
+                stepSize: 1
+                value: 30
             }
         }
     }

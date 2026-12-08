@@ -213,11 +213,12 @@ int QtQuickRenderer::renderFrames(int frames, bool save)
             }
         }
 
-        m_frames.append(m_image);
+        // m_frames.append(m_image);
 
         m_framecount++;
         qDebug() << m_framecount;        
         m_ad->advance();
+        QCoreApplication::processEvents();
     }
     return 0;
 }

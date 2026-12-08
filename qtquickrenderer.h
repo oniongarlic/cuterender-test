@@ -28,6 +28,7 @@ public:
     void setStep(int milliseconds)
     {
         m_step = milliseconds;
+        qDebug() << m_step;
     }
 
     void setFps(int fps)
@@ -43,6 +44,7 @@ public:
 
     qint64 elapsed() const override
     {
+        qDebug() << m_elapsed;
         return m_elapsed;
     }
 
