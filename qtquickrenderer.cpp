@@ -13,8 +13,11 @@
 QtQuickRenderer::QtQuickRenderer(const QUrl &file, QObject *parent)
     : QObject(parent)
 {
-    //QQuickWindow::setGraphicsApi(QSGRendererInterface::OpenGL);
+#ifdef Q_OS_WIN32
     QQuickWindow::setGraphicsApi(QSGRendererInterface::Direct3D12);
+#else
+    QQuickWindow::setGraphicsApi(QSGRendererInterface::OpenGL);
+#endif
     m_resolution.setWidth(1920);
     m_resolution.setHeight(1080);
 
