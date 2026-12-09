@@ -109,6 +109,6 @@ private:
 
     QList<QImage> m_frames;
 
-    AnimationDriver *m_ad;
+    AnimationDriver *m_ad = nullptr;
     int m_framecount=0;
 };

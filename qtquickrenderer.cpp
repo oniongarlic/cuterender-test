@@ -13,7 +13,8 @@
 QtQuickRenderer::QtQuickRenderer(const QUrl &file, QObject *parent)
     : QObject(parent)
 {
-    QQuickWindow::setGraphicsApi(QSGRendererInterface::OpenGL);
+    //QQuickWindow::setGraphicsApi(QSGRendererInterface::OpenGL);
+    QQuickWindow::setGraphicsApi(QSGRendererInterface::Direct3D12);
     m_resolution.setWidth(1920);
     m_resolution.setHeight(1080);
 
@@ -85,7 +86,9 @@ bool QtQuickRenderer::initialize()
         return false;
     }
 
-    setComponent(m_qml);
+    m_engine = new QQmlEngine(this);
+    if (!setComponent(m_qml))
+        return false;
 
     if (!m_renderControl->initialize()) {
         m_error = "QQuickRenderControl initialization failed";
@@ -238,7 +241,7 @@ void QtQuickRenderer::start()
 {
     qDebug("thread start");
     if (!initialize()) {
-        qWarning() << m_error;
+        qWarning() << "Init failed" << m_error;
     }
 }
 
