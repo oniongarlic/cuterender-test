@@ -23,8 +23,8 @@ signals:
 
 private:
     QThread m_thread;
-
     QtQuickRenderer *m_renderer = nullptr;
+    int m_fps=30;
 
 };
 

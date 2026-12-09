@@ -72,7 +72,13 @@ public:
 
     Q_INVOKABLE bool renderFrame();
     Q_INVOKABLE bool saveFrame(const QString &filename);
-    Q_INVOKABLE int renderFrames(int frames, bool save);
+    Q_INVOKABLE int renderFrames(uint frames, bool save);
+
+    bool setComponent(const QUrl qml);
+    void setContext(QObject *ctx);
+
+signals:
+    void error(QString msg);
 
 public slots:
     void start();
@@ -87,9 +93,12 @@ private:
 
     QQuickItem *m_rootItem = nullptr;
 
+    QObject *m_obj=nullptr;
+
     QImage m_image;
     QString m_error;
     QSize m_resolution;
+    int m_fps=30;
 
     QRhi *m_rhi = nullptr;
     QRhiTexture *m_texture = nullptr;

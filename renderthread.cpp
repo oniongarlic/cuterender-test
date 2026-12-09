@@ -18,7 +18,7 @@ void renderthread::startWorker()
 {
     qDebug("startWorker");
     m_renderer=new QtQuickRenderer(QUrl("qrc:/qt/qml/rendercutest/Sandbox.qml"));
-    // m_renderer->setFps(24);
+    m_renderer->setFps(m_fps);
     m_renderer->moveToThread(&m_thread);
 
     connect(&m_thread, &QThread::finished, m_renderer, &QObject::deleteLater);
@@ -31,11 +31,13 @@ void renderthread::startWorker()
 
 void renderthread::renderFrames(int frames)
 {
-    emit requestRenderFrames(frames);
+    if (m_renderer)
+        emit requestRenderFrames(frames);
 }
 
 void renderthread::setFps(int fps)
 {
+    m_fps=fps;
     if (m_renderer)
-        m_renderer->setFps(fps);
+        m_renderer->setFps(m_fps);
 }

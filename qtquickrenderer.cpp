@@ -85,18 +85,31 @@ bool QtQuickRenderer::initialize()
         return false;
     }
 
-    m_engine = new QQmlEngine(this);
+    setComponent(m_qml);
 
-    //if (model) {
-    //    m_engine->rootContext()->setContextProperty("graphicsModel", model);
-    //}
+    if (!m_renderControl->initialize()) {
+        m_error = "QQuickRenderControl initialization failed";
+        return false;
+    }
 
-    // Load QML.
-    QQmlComponent component(m_engine, m_qml);
+    setFps(m_fps);
+
+    m_window->setRenderTarget(QQuickRenderTarget::fromRhiRenderTarget(m_rt));
+
+    return true;
+}
+
+bool QtQuickRenderer::setComponent(const QUrl qml)
+{
+    QQmlComponent component(m_engine, qml);
 
     if (component.isError()) {
         m_error = component.errorString();
         return false;
+    }
+
+    if (m_obj) {
+        m_engine->rootContext()->setContextProperty("graphicsModel", m_obj);
     }
 
     QObject *rootObject = component.create();
@@ -119,16 +132,12 @@ bool QtQuickRenderer::initialize()
     m_rootItem->setParentItem(m_window->contentItem());
     m_rootItem->setSize(m_resolution);
 
-    if (!m_renderControl->initialize()) {
-        m_error = "QQuickRenderControl initialization failed";
-        return false;
-    }
-
-    setFps(24);
-
-    m_window->setRenderTarget(QQuickRenderTarget::fromRhiRenderTarget(m_rt));
-
     return true;
+}
+
+void QtQuickRenderer::setContext(QObject *ctx)
+{
+    m_obj=ctx;
 }
 
 void QtQuickRenderer::setResolution(const QSize resolution)
@@ -142,7 +151,9 @@ void QtQuickRenderer::setResolution(const QSize resolution)
 
 void QtQuickRenderer::setFps(int fps)
 {
-    m_ad->setFps(fps);
+    m_fps=fps;
+    if (m_ad)
+        m_ad->setFps(m_fps);
 }
 
 bool QtQuickRenderer::renderFrame()
@@ -200,7 +211,7 @@ QString QtQuickRenderer::errorString() const
     return m_error;
 }
 
-int QtQuickRenderer::renderFrames(int frames, bool save)
+int QtQuickRenderer::renderFrames(uint frames, bool save)
 {
     for (int i = 0; i < frames; ++i) {
         if (!renderFrame())
