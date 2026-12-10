@@ -43,10 +43,15 @@ ApplicationWindow {
                 }
             }
 
-            Image {
-                id: renderFrame
-                width: 320
-                height: 240
+            Rectangle {
+                Layout.fillHeight: true
+                Layout.fillWidth: true
+                Image {
+                    id: renderFrame
+                    width: 384
+                    height: 216
+                    scale: Image.PreserveAspectFit
+                }
             }
         }
     }
