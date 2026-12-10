@@ -24,6 +24,7 @@ qt_add_qml_module(apprendercutest
     renderworker.h renderworker.cpp
     renderthread.h renderthread.cpp
     QML_FILES Sandbox.qml
+    SOURCES renderedframeimageprovider.h renderedframeimageprovider.cpp
 )
 
 # Qt for iOS sets MACOSX_BUNDLE_GUI_IDENTIFIER automatically since Qt 6.1.

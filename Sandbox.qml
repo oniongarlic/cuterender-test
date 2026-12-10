@@ -8,23 +8,25 @@ Item {
     property int r: 0;
     property int f: 0;
 
+    property bool active: false
+
     Timer {
         interval: 50
-        running: true
+        running: root.active
         repeat: true
         onTriggered: {
             root.r++;
-            console.debug(r)
+            console.debug("r", r)
         }
     }
 
     Timer {
         interval: 1000
-        running: true
+        running: root.active
         repeat: true
         onTriggered: {
             root.f++;
-            console.debug(f)
+            console.debug("f", f)
         }
     }
 

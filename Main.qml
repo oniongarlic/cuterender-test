@@ -34,6 +34,20 @@ ApplicationWindow {
                 stepSize: 1
                 value: 30
             }
+            Button {
+                text: "Get frame"
+                property int f: 0
+                onClicked: {
+                    renderFrame.source="image://rf/"+f;
+                    f++;
+                }
+            }
+
+            Image {
+                id: renderFrame
+                width: 320
+                height: 240
+            }
         }
     }
 }

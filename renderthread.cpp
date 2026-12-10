@@ -35,6 +35,11 @@ void renderthread::renderFrames(int frames)
         emit requestRenderFrames(frames);
 }
 
+QImage renderthread::getFrame(int frame)
+{
+    return m_renderer->image();
+}
+
 void renderthread::setFps(int fps)
 {
     m_fps=fps;

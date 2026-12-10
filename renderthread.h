@@ -18,6 +18,7 @@ public:
     Q_INVOKABLE void renderFrames(int frames);
     Q_INVOKABLE void setFps(int fps);
 
+    QImage getFrame(int frame);
 signals:
     void requestRenderFrames(int frames);
 

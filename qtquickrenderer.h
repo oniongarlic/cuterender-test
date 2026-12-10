@@ -8,7 +8,7 @@
 #include <QQuickRenderControl>
 #include <QQuickRenderTarget>
 #include <QAnimationDriver>
-
+#include <QMutex>
 #include <rhi/qrhi.h>
 
 class QQmlEngine;
@@ -36,20 +36,30 @@ public:
         setStep(1000/fps);
     }
 
+    void resume() {
+        m_running=true;
+    }
+
+    void pause() {
+        m_running=false;
+    }
+
     void advance() override
     {
+        if (!m_running)
+            return;
         m_elapsed += m_step;
         advanceAnimation();
     }
 
     qint64 elapsed() const override
     {
-        qDebug() << m_elapsed;
         return m_elapsed;
     }
 
 private:
     int m_step;
+    bool m_running = false;
     qint64 m_elapsed = 0;
 };
 
@@ -66,7 +76,7 @@ public:
     void setResolution(const QSize resolution);
     void setFps(int fps);
 
-    QImage image() const;
+    QImage image();
     QSize resolution() const;
     QString errorString() const;    
 
@@ -94,6 +104,8 @@ private:
     QQuickItem *m_rootItem = nullptr;
 
     QObject *m_obj=nullptr;
+
+    QMutex mutex;
 
     QImage m_image;
     QString m_error;

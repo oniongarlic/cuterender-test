@@ -9,6 +9,7 @@
 #include <QQmlContext>
 #include <QQmlError>
 #include <QDebug>
+#include <QMutexLocker>
 
 QtQuickRenderer::QtQuickRenderer(const QUrl &file, QObject *parent)
     : QObject(parent)
@@ -45,7 +46,9 @@ bool QtQuickRenderer::initialize()
     }
 
     m_ad=new AnimationDriver(this);
-    m_ad->install();
+    m_ad->pause();
+    //m_ad->install();
+    m_ad->setFps(m_fps);
 
     m_renderControl = new QQuickRenderControl(this);
 
@@ -98,9 +101,9 @@ bool QtQuickRenderer::initialize()
         return false;
     }
 
-    setFps(m_fps);
-
     m_window->setRenderTarget(QQuickRenderTarget::fromRhiRenderTarget(m_rt));
+
+    qDebug("render thread up and running");
 
     return true;
 }
@@ -137,6 +140,8 @@ bool QtQuickRenderer::setComponent(const QUrl qml)
     m_rootItem->setParent(m_window);
     m_rootItem->setParentItem(m_window->contentItem());
     m_rootItem->setSize(m_resolution);
+
+    m_rootItem->setProperty("active", true);
 
     return true;
 }
@@ -194,6 +199,8 @@ bool QtQuickRenderer::renderFrame()
 
 bool QtQuickRenderer::saveFrame(const QString &filename)
 {
+    QMutexLocker ml(&mutex);
+
     if (!m_image.save(filename, "PNG")) {
         m_error = "Failed to save image: " + filename;
         return false;
@@ -202,8 +209,10 @@ bool QtQuickRenderer::saveFrame(const QString &filename)
     return true;
 }
 
-QImage QtQuickRenderer::image() const
+QImage QtQuickRenderer::image()
 {
+    QMutexLocker ml(&mutex);
+
     return m_image.copy();
 }
 
@@ -219,6 +228,8 @@ QString QtQuickRenderer::errorString() const
 
 int QtQuickRenderer::renderFrames(uint frames, bool save)
 {
+    qDebug() << "Rendering " << frames;
+
     for (int i = 0; i < frames; ++i) {
         if (!renderFrame())
             return false;
@@ -245,7 +256,9 @@ void QtQuickRenderer::start()
     qDebug("thread start");
     if (!initialize()) {
         qWarning() << "Init failed" << m_error;
+        return;
     }
+    m_ad->resume();
 }
 
 void QtQuickRenderer::doRenderFrames(int frames)
