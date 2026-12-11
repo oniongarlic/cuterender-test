@@ -89,6 +89,7 @@ public:
 
 signals:
     void error(QString msg);
+    void frameRendered();
 
 public slots:
     void start();

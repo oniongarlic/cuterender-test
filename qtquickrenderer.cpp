@@ -194,6 +194,8 @@ bool QtQuickRenderer::renderFrame()
     else
         m_image = wrapperImage.copy();
 
+    emit frameRendered();
+
     return true;
 }
 

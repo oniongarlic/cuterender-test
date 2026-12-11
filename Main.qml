@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Controls.Basic
+import QtMultimedia
 
 ApplicationWindow {
     id: window
@@ -51,6 +52,22 @@ ApplicationWindow {
                     width: 384
                     height: 216
                     scale: Image.PreserveAspectFit
+                }
+            }
+
+            Rectangle {
+                Layout.fillHeight: true
+                Layout.fillWidth: true
+
+                VideoOutput {
+                    id: vo
+                    width: 384
+                    height: 216
+                    scale: Image.PreserveAspectFit
+
+                    Component.onCompleted: {
+                        ofRenderer.setVideoSink(vo.videoSink);
+                    }
                 }
             }
         }

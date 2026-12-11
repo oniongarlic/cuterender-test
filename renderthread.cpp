@@ -4,6 +4,12 @@ renderthread::renderthread(QObject *parent)
     : QObject{parent}
 {
     qDebug("renderthread");
+
+    m_size.setHeight(1080);
+    m_size.setWidth(1920);
+
+    m_vff=new QVideoFrameFormat(m_size, QVideoFrameFormat::Format_BGRA8888_Premultiplied);
+    m_vff->setStreamFrameRate(m_fps);
 }
 
 renderthread::~renderthread()
@@ -12,6 +18,27 @@ renderthread::~renderthread()
 
     m_thread.quit();
     m_thread.wait();
+}
+
+void renderthread::setVideoSink(QObject *videosink)
+{
+    if (videosink==nullptr) {
+        m_videosink=nullptr;
+        return;
+    }
+
+    m_videosink = qobject_cast<QVideoSink*>(videosink);
+    if (!m_videosink) {
+        qWarning("Invalid video sink set");
+        return;
+    }
+
+    emit videoSinkChanged();
+}
+
+QObject *renderthread::getVideoSink() const
+{
+    return m_videosink;
 }
 
 void renderthread::startWorker()
@@ -25,8 +52,21 @@ void renderthread::startWorker()
     connect(&m_thread, &QThread::started, m_renderer, &QtQuickRenderer::start);
     connect(this, &renderthread::requestRenderFrames, m_renderer, &QtQuickRenderer::doRenderFrames);
 
+    connect(m_renderer, &QtQuickRenderer::frameRendered, this, &renderthread::frameRendered);
+
     m_thread.setObjectName("RenderWorkerThread");
     m_thread.start();
+}
+
+void renderthread::frameRendered()
+{
+    // QVideoFrame vf(*m_vff);
+
+    QVideoFrame vf(m_renderer->image());
+
+    if (m_videosink) {
+        m_videosink->setVideoFrame(vf);
+    }
 }
 
 void renderthread::renderFrames(int frames)

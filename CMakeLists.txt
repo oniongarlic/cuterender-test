@@ -4,7 +4,7 @@ project(rendercutest VERSION 0.1 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-find_package(Qt6 REQUIRED COMPONENTS Quick GuiPrivate)
+find_package(Qt6 REQUIRED COMPONENTS Quick Multimedia GuiPrivate)
 
 qt_standard_project_setup(REQUIRES 6.10)
 
@@ -39,7 +39,7 @@ set_target_properties(apprendercutest PROPERTIES
 )
 
 target_link_libraries(apprendercutest
-    PRIVATE Qt6::Quick Qt6::GuiPrivate
+    PRIVATE Qt6::Quick Qt6::GuiPrivate Qt6::Multimedia
 )
 
 install(TARGETS apprendercutest
