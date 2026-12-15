@@ -61,6 +61,8 @@ void CuteRenderer::startWorker()
 
 void CuteRenderer::requestedFrameRendered()
 {
+    QMutexLocker ml(&m_mutex);
+
     QVideoFrame vf(m_renderer->image());
 
     if (m_videosink) {
@@ -83,19 +85,35 @@ void CuteRenderer::setResolution(const QSize size)
 
 QImage CuteRenderer::getFrame(int frame)
 {
+     QMutexLocker ml(&m_mutex);
+
     return m_renderer->image();
 }
 
 bool CuteRenderer::setItemProperty(const QString name, const QVariant &value)
 {
+     QMutexLocker ml(&m_mutex);
+
     if (!m_renderer)
         return false;
 
     return m_renderer->setItemProperty(name.toLocal8Bit(), value);
 }
 
+QVariant CuteRenderer::itemProperty(const QString name)
+{
+    QMutexLocker ml(&m_mutex);
+
+    if (!m_renderer)
+        return false;
+
+    return m_renderer->itemProperty(name.toLocal8Bit());
+}
+
 void CuteRenderer::setFps(int fps)
 {
+    QMutexLocker ml(&m_mutex);
+
     m_fps=fps;
     if (m_renderer)
         m_renderer->setFps(m_fps);

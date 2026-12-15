@@ -7,6 +7,8 @@
 #include <QVideoFrame>
 #include <QVideoSink>
 #include <QVariant>
+#include <QMutexLocker>
+#include <QMutex>
 #include "qtquickrenderer.h"
 
 class CuteRenderer : public QObject
@@ -30,6 +32,7 @@ public:
     QImage getFrame(int frame);
 
     Q_INVOKABLE bool setItemProperty(const QString name, const QVariant &value);
+    Q_INVOKABLE QVariant itemProperty(const QString name);
 
 signals:
     void requestRenderFrames(int frames);
@@ -41,6 +44,7 @@ private slots:
 
 private:
     QThread m_thread;
+    QMutex m_mutex;
     QSize m_size;
     QtQuickRenderer *m_renderer = nullptr;
     QVideoFrameFormat *m_vff = nullptr;

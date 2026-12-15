@@ -154,6 +154,16 @@ bool QtQuickRenderer::setItemProperty(const char *name, const QVariant &value)
     return m_rootItem->setProperty(name, value);
 }
 
+QVariant QtQuickRenderer::itemProperty(const char *name) const
+{
+    QVariant tmp;
+
+    if (!m_rootItem)
+        return tmp;
+
+    return m_rootItem->property(name);
+}
+
 void QtQuickRenderer::setContext(QObject *ctx)
 {
     m_obj=ctx;

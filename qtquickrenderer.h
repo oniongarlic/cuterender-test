@@ -82,6 +82,7 @@ public:
     QString errorString() const;
 
     bool setItemProperty(const char *name, const QVariant &value);
+    QVariant itemProperty(const char *name) const;
 
     bool renderFrame();
     bool saveFrame(const QString &filename);
