@@ -86,6 +86,14 @@ QImage CuteRenderer::getFrame(int frame)
     return m_renderer->image();
 }
 
+bool CuteRenderer::setItemProperty(const QString name, const QVariant &value)
+{
+    if (!m_renderer)
+        return false;
+
+    return m_renderer->setItemProperty(name.toLocal8Bit(), value);
+}
+
 void CuteRenderer::setFps(int fps)
 {
     m_fps=fps;

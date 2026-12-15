@@ -9,6 +9,7 @@
 #include <QQuickRenderTarget>
 #include <QAnimationDriver>
 #include <QMutex>
+#include <QVariant>
 #include <qqmlintegration.h>
 #include <rhi/qrhi.h>
 
@@ -78,11 +79,13 @@ public:
 
     QImage image();
     QSize resolution() const;
-    QString errorString() const;    
+    QString errorString() const;
 
-    Q_INVOKABLE bool renderFrame();
-    Q_INVOKABLE bool saveFrame(const QString &filename);
-    Q_INVOKABLE int renderFrames(uint frames, bool save);
+    bool setItemProperty(const char *name, const QVariant &value);
+
+    bool renderFrame();
+    bool saveFrame(const QString &filename);
+    int renderFrames(uint frames, bool save);
 
     bool setComponent(const QUrl qml);
     void setContext(QObject *ctx);

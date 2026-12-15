@@ -146,6 +146,14 @@ bool QtQuickRenderer::setComponent(const QUrl qml)
     return true;
 }
 
+bool QtQuickRenderer::setItemProperty(const char *name, const QVariant &value)
+{
+    if (!m_rootItem)
+        return false;
+
+    return m_rootItem->setProperty(name, value);
+}
+
 void QtQuickRenderer::setContext(QObject *ctx)
 {
     m_obj=ctx;
@@ -268,5 +276,5 @@ void QtQuickRenderer::start()
 
 void QtQuickRenderer::doRenderFrames(int frames)
 {
-    renderFrames(frames, true);
+    renderFrames(frames, false);
 }

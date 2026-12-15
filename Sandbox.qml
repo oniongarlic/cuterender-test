@@ -11,7 +11,7 @@ Item {
     property bool active: false
 
     Timer {
-        interval: 50
+        interval: 150
         running: root.active
         repeat: true
         onTriggered: {
@@ -37,7 +37,7 @@ Item {
 
     Rectangle {
         x: 100
-        y: 800
+        y: 600
         width: 600
         height: 150
 
@@ -52,6 +52,7 @@ Item {
         }
 
         SequentialAnimation on rotation {
+            running: root.active
             PauseAnimation { duration: 2500 }
             NumberAnimation { from: 0; to: 360; duration: 5000; easing.type: Easing.InOutCubic }
             loops: Animation.Infinite
@@ -65,6 +66,7 @@ Item {
         height: 100
 
         SequentialAnimation on rotation {
+            running: root.active
             PauseAnimation { duration: 1500 }
             NumberAnimation { from: 0; to: 360; duration: 3000; easing.type: Easing.InOutCubic }
             loops: Animation.Infinite
@@ -75,8 +77,8 @@ Item {
     }
 
     Rectangle {
-        x: 400
-        y: 600
+        x: 440
+        y: 250
         width: 100
         height: 100
         rotation: root.r

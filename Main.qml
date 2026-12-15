@@ -35,6 +35,23 @@ ApplicationWindow {
                 text: "Render 1s of frames ("+fpsSlider.value+ " fps)"
                 onClicked: ofRenderer.renderFrames(fpsSlider.value);
             }
+            RowLayout {
+                CheckBox {
+                    text: "Active"
+                    checked: true
+                    onCheckedChanged: {
+                        ofRenderer.setItemProperty("active", checked)
+                    }
+                }
+                Button {
+                    text: "Set sink"
+                    onClicked: {
+                        ofRenderer.setVideoSink(vo.videoSink);
+                        enabled=false
+                    }
+                }
+            }
+
             Slider {
                 id: fpsSlider
                 from: 16
@@ -65,6 +82,8 @@ ApplicationWindow {
             Rectangle {
                 Layout.fillHeight: true
                 Layout.fillWidth: true
+                border.color: "red"
+                border.width: 2
 
                 VideoOutput {
                     id: vo
@@ -73,7 +92,7 @@ ApplicationWindow {
                     scale: Image.PreserveAspectFit
 
                     Component.onCompleted: {
-                        ofRenderer.setVideoSink(vo.videoSink);
+                        // ofRenderer.setVideoSink(vo.videoSink);
                     }
                 }
             }

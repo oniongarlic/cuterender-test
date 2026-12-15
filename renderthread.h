@@ -6,7 +6,7 @@
 #include <QVideoFrameFormat>
 #include <QVideoFrame>
 #include <QVideoSink>
-
+#include <QVariant>
 #include "qtquickrenderer.h"
 
 class CuteRenderer : public QObject
@@ -28,6 +28,8 @@ public:
     QObject *getVideoSink() const;
 
     QImage getFrame(int frame);
+
+    Q_INVOKABLE bool setItemProperty(const QString name, const QVariant &value);
 
 signals:
     void requestRenderFrames(int frames);
