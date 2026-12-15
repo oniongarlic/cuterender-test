@@ -1,6 +1,6 @@
 #include "renderedframeimageprovider.h"
 
-RenderedFrameImageProvider::RenderedFrameImageProvider(renderthread *rt)
+RenderedFrameImageProvider::RenderedFrameImageProvider(CuteRenderer *rt)
     : QQuickImageProvider(QQuickImageProvider::Image)
 {
     m_rt=rt;

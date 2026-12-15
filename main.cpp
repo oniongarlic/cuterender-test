@@ -17,7 +17,7 @@ int main(int argc, char *argv[])
     QQuickWindow::setDefaultAlphaBuffer(true);
     QObject model;
 
-    renderthread rt;
+    CuteRenderer rt;
     rt.startWorker();
 
     QQmlApplicationEngine engine;

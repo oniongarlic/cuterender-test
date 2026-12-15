@@ -9,6 +9,7 @@
 #include <QQuickRenderTarget>
 #include <QAnimationDriver>
 #include <QMutex>
+#include <qqmlintegration.h>
 #include <rhi/qrhi.h>
 
 class QQmlEngine;
@@ -66,7 +67,6 @@ private:
 class QtQuickRenderer : public QObject
 {
     Q_OBJECT
-
 public:
     explicit QtQuickRenderer(const QUrl &file, QObject *parent = nullptr);
     ~QtQuickRenderer() override;

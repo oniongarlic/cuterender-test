@@ -1,6 +1,6 @@
 #include "renderthread.h"
 
-renderthread::renderthread(QObject *parent)
+CuteRenderer::CuteRenderer(QObject *parent)
     : QObject{parent}
 {
     qDebug("renderthread");
@@ -12,7 +12,7 @@ renderthread::renderthread(QObject *parent)
     m_vff->setStreamFrameRate(m_fps);
 }
 
-renderthread::~renderthread()
+CuteRenderer::~CuteRenderer()
 {
     qDebug("~renderthread");
 
@@ -20,7 +20,7 @@ renderthread::~renderthread()
     m_thread.wait();
 }
 
-void renderthread::setVideoSink(QObject *videosink)
+void CuteRenderer::setVideoSink(QObject *videosink)
 {
     if (videosink==nullptr) {
         m_videosink=nullptr;
@@ -36,51 +36,57 @@ void renderthread::setVideoSink(QObject *videosink)
     emit videoSinkChanged();
 }
 
-QObject *renderthread::getVideoSink() const
+QObject *CuteRenderer::getVideoSink() const
 {
     return m_videosink;
 }
 
-void renderthread::startWorker()
+void CuteRenderer::startWorker()
 {
     qDebug("startWorker");
     m_renderer=new QtQuickRenderer(QUrl("qrc:/qt/qml/rendercutest/Sandbox.qml"));
     m_renderer->setFps(m_fps);
+    m_renderer->setResolution(m_size);
     m_renderer->moveToThread(&m_thread);
 
     connect(&m_thread, &QThread::finished, m_renderer, &QObject::deleteLater);
     connect(&m_thread, &QThread::started, m_renderer, &QtQuickRenderer::start);
-    connect(this, &renderthread::requestRenderFrames, m_renderer, &QtQuickRenderer::doRenderFrames);
+    connect(this, &CuteRenderer::requestRenderFrames, m_renderer, &QtQuickRenderer::doRenderFrames);
 
-    connect(m_renderer, &QtQuickRenderer::frameRendered, this, &renderthread::frameRendered);
+    connect(m_renderer, &QtQuickRenderer::frameRendered, this, &CuteRenderer::requestedFrameRendered);
 
     m_thread.setObjectName("RenderWorkerThread");
     m_thread.start();
 }
 
-void renderthread::frameRendered()
+void CuteRenderer::requestedFrameRendered()
 {
-    // QVideoFrame vf(*m_vff);
-
     QVideoFrame vf(m_renderer->image());
 
     if (m_videosink) {
         m_videosink->setVideoFrame(vf);
     }
+
+    emit frameRendered();
 }
 
-void renderthread::renderFrames(int frames)
+void CuteRenderer::renderFrames(int frames)
 {
     if (m_renderer)
         emit requestRenderFrames(frames);
 }
 
-QImage renderthread::getFrame(int frame)
+void CuteRenderer::setResolution(const QSize size)
+{
+    m_size=size;
+}
+
+QImage CuteRenderer::getFrame(int frame)
 {
     return m_renderer->image();
 }
 
-void renderthread::setFps(int fps)
+void CuteRenderer::setFps(int fps)
 {
     m_fps=fps;
     if (m_renderer)

@@ -12,6 +12,13 @@ ApplicationWindow {
     visible: true
     title: qsTr("Rendering stuff")
 
+    Connections {
+        target: ofRenderer
+        onFrameRendered: {
+            console.debug("FrameRendered!")
+        }
+    }
+
     GridLayout {
         id: grid
         columns: width < 400 ? 1 : 2

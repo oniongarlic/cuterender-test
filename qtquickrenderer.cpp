@@ -176,7 +176,10 @@ bool QtQuickRenderer::renderFrame()
 
     m_renderControl->polishItems(); 
     m_renderControl->beginFrame();
-    m_renderControl->sync();
+    bool c=m_renderControl->sync();
+
+    qDebug() << "Scene changed" << c;
+
     m_renderControl->render();
 
     QRhi *rhi = m_renderControl->rhi();

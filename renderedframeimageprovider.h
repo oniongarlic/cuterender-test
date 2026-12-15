@@ -9,11 +9,11 @@
 class RenderedFrameImageProvider : public QQuickImageProvider
 {
 public:
-    explicit RenderedFrameImageProvider(renderthread *rt);
+    explicit RenderedFrameImageProvider(CuteRenderer *rt);
 
     QImage requestImage(const QString &id, QSize *size, const QSize &requestedSize) override;
 private:
-    renderthread *m_rt = nullptr;
+    CuteRenderer *m_rt = nullptr;
 };
 
 #endif // RENDEREDFRAMEIMAGEPROVIDER_H

@@ -17,6 +17,14 @@ qt_add_executable(apprendercutest
     main.cpp
 )
 
+# qt_add_qml_module(cuterenderer
+#     URI cuterenderer
+#     SOURCES qtquickrenderer.h qtquickrenderer.cpp
+#     renderworker.h renderworker.cpp
+#     renderthread.h renderthread.cpp
+#     SOURCES renderedframeimageprovider.h renderedframeimageprovider.cpp
+# )
+
 qt_add_qml_module(apprendercutest
     URI rendercutest
     QML_FILES Main.qml

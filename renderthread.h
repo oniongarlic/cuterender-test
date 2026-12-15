@@ -9,29 +9,33 @@
 
 #include "qtquickrenderer.h"
 
-class renderthread : public QObject
+class CuteRenderer : public QObject
 {
     Q_OBJECT
+    QML_ELEMENT
     Q_PROPERTY(QObject* videoSink READ getVideoSink WRITE setVideoSink NOTIFY videoSinkChanged FINAL)
 public:
-    explicit renderthread(QObject *parent = nullptr);
-    ~renderthread();
+    explicit CuteRenderer(QObject *parent = nullptr);
+    ~CuteRenderer();
 
     void startWorker();
 
     Q_INVOKABLE void renderFrames(int frames);
+    Q_INVOKABLE void setResolution(const QSize size);
     Q_INVOKABLE void setFps(int fps);
 
     Q_INVOKABLE void setVideoSink(QObject *videosink);
     QObject *getVideoSink() const;
 
     QImage getFrame(int frame);
+
 signals:
     void requestRenderFrames(int frames);
+    void frameRendered();
     void videoSinkChanged();
 
 private slots:
-    void frameRendered();
+    void requestedFrameRendered();
 
 private:
     QThread m_thread;
